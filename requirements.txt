@@ -1,0 +1,8 @@
+numpy>=1.22
+opencv-python>=4.7
+PyYAML>=6.0
+
+# Optional, install as needed:
+#   pip install ultralytics    # YOLO detector backend
+#   pip install onnxruntime    # ONNX detector backend
+#   pip install scipy          # faster Hungarian assignment

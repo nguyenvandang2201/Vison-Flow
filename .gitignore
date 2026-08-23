@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Model weights
+*.pt
+*.onnx
+*.engine
+*.tflite
+weights/
+
+# Media & run artifacts
+outputs/
+runs/
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.jpg
+*.jpeg
+*.png
+!docs/assets/*.png
+!docs/assets/*.jpg
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
