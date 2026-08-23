@@ -1,0 +1,99 @@
+# VisionFlow -- default pipeline configuration.
+#
+# Every key here is optional; this file spells them all out so you can see what
+# is available. Run `visionflow info -c <file>` to validate a config without
+# processing any video.
+
+source:
+  path: demo              # file, image folder, camera index ("0"), rtsp:// URL, or "demo"
+  stride: 1               # process every Nth frame
+  start_frame: 0
+  max_frames: null        # null = run to the end
+  fps: null               # override the frame rate reported by the source
+
+detector:
+  backend: yolo           # yolo | onnx | synthetic
+  weights: yolov8n.pt     # downloaded on first use if not present locally
+  device: null            # null = auto; or cpu, cuda, cuda:0, mps
+  image_size: 640
+  confidence: 0.3
+  iou: 0.7
+  classes: null           # e.g. [person, car] -- names or indices
+  half: false             # FP16, GPU only
+  max_detections: 300
+  min_box_area: null      # drop detections smaller than this, in px^2
+  max_box_area: null
+
+tracker:
+  enabled: true
+  track_activation_threshold: 0.25   # score needed to start a track
+  low_detection_threshold: 0.1       # floor for the second ByteTrack pass
+  minimum_matching_threshold: 0.8    # max (1 - IoU) accepted as a match
+  lost_track_buffer: 30              # frames a track survives an occlusion
+  minimum_consecutive_frames: 1      # suppress one-frame flickers
+  per_class: false                   # forbid matches across class boundaries
+
+analytics:
+  count_objects: true
+
+  lines: []
+  # - name: entrance
+  #   start: [100, 500]
+  #   end: [1180, 500]
+  #   classes: [person]
+  #   flip: false          # swap which direction counts as "in"
+
+  zones: []
+  # - name: waiting area
+  #   polygon: [[200, 300], [900, 300], [900, 700], [200, 700]]
+  #   anchor: bottom_center
+  #   max_occupancy: 12
+  #   dwell_alert_seconds: 120
+
+  trajectory:
+    enabled: true
+    max_length: 48
+    anchor: bottom_center
+
+  heatmap:
+    enabled: false
+    radius: 32
+    decay: 1.0            # below 1.0 gives a rolling window instead of a total
+    opacity: 0.45
+
+  speed:
+    enabled: false
+    # Four points on the ground, in order, and the real size of that patch.
+    source_points: null   # [[x1,y1],[x2,y2],[x3,y3],[x4,y4]]
+    target_size: null     # [width_metres, height_metres]
+    metres_per_pixel: null  # alternative, for a top-down camera
+    window: 10
+    speed_limit_kmh: null
+
+output:
+  video: outputs/annotated.mp4
+  jsonl: null             # per-frame detections, tracks and events
+  csv: null               # analytics events only
+  display: false          # preview window
+  codec: mp4v
+  include_detections: true
+
+visualization:
+  enabled: true
+  boxes: true
+  labels: true
+  traces: true
+  zones: true
+  lines: true
+  heatmap: false
+  stats_panel: true
+  show_track_id: true
+  show_class: true
+  show_confidence: true
+  show_speed: true
+  color_by: track         # track | class
+  box_thickness: 2
+  corner_length: 0        # above 0 draws corner brackets instead of full boxes
+  trace_length: 40
+
+log_level: INFO

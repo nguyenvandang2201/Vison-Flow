@@ -1,0 +1,62 @@
+# Traffic monitoring: count vehicles by direction and flag speeders.
+#
+# The four `source_points` must lie on the road surface and outline a patch
+# whose real dimensions you know -- lane markings make good references. Measure
+# that patch once, carefully: every speed reading depends on it.
+
+source:
+  path: street.mp4
+
+detector:
+  backend: yolo
+  weights: yolov8m.pt
+  device: cuda
+  image_size: 960
+  confidence: 0.35
+  classes: [car, motorcycle, bus, truck]
+  min_box_area: 900       # ignore specks on the far horizon
+
+tracker:
+  track_activation_threshold: 0.3
+  lost_track_buffer: 45   # vehicles vanish behind poles and signs
+  minimum_consecutive_frames: 3
+  per_class: true         # a van must never inherit the id of a motorbike
+
+analytics:
+  lines:
+    - name: northbound
+      start: [80, 620]
+      end: [900, 620]
+    - name: southbound
+      start: [980, 620]
+      end: [1840, 620]
+      flip: true
+
+  zones:
+    - name: junction
+      polygon: [[700, 400], [1250, 400], [1500, 780], [520, 780]]
+      anchor: bottom_center
+      dwell_alert_seconds: 25    # a vehicle stopped this long is blocking it
+
+  speed:
+    enabled: true
+    source_points: [[720, 430], [1180, 430], [1520, 760], [420, 760]]
+    target_size: [12.0, 40.0]    # metres: 3 lanes wide, 40 m of road
+    speed_limit_kmh: 60
+    window: 12
+
+  heatmap:
+    enabled: true
+    radius: 40
+    decay: 0.997
+
+output:
+  video: outputs/traffic.mp4
+  csv: outputs/traffic_events.csv
+  jsonl: outputs/traffic.jsonl
+
+visualization:
+  corner_length: 16
+  heatmap: true
+  color_by: class
+  trace_length: 60

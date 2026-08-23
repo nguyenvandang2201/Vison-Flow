@@ -1,0 +1,50 @@
+# Perimeter security: alert on intrusion into restricted areas.
+#
+# Detection thresholds are deliberately low and the lost-track buffer long: a
+# missed intruder costs far more than a false alarm, and an operator can dismiss
+# a duplicate in a second.
+
+source:
+  path: rtsp://camera.local:554/stream1
+
+detector:
+  backend: yolo
+  weights: yolov8s.pt
+  confidence: 0.25
+  classes: [person, car, truck, motorcycle]
+
+tracker:
+  track_activation_threshold: 0.25
+  lost_track_buffer: 90
+  minimum_consecutive_frames: 3   # three frames of evidence before alerting
+
+analytics:
+  zones:
+    - name: restricted yard
+      polygon: [[240, 380], [1400, 380], [1560, 1000], [140, 1000]]
+      anchor: bottom_center
+      max_occupancy: 0            # anyone at all here is an intrusion
+      dwell_alert_seconds: 5
+
+    - name: loading bay
+      polygon: [[1420, 300], [1900, 300], [1900, 760], [1420, 760]]
+      anchor: bottom_center
+      classes: [truck]
+      dwell_alert_seconds: 900    # a truck parked 15 minutes is overstaying
+
+  lines:
+    - name: fence line
+      start: [120, 340]
+      end: [1800, 340]
+
+output:
+  csv: outputs/security_events.csv
+  jsonl: outputs/security.jsonl
+  video: outputs/security.mp4
+
+visualization:
+  corner_length: 20
+  show_confidence: true
+  stats_panel: true
+
+log_level: INFO

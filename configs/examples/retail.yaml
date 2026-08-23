@@ -1,0 +1,54 @@
+# Retail footfall: door counts, queue occupancy and dwell time.
+#
+# People are counted at the door line and monitored in two zones. `anchor` is
+# bottom_center throughout, so a shopper belongs to whichever region their feet
+# are standing in rather than where their head happens to be.
+
+source:
+  path: "0"               # the ceiling camera
+  stride: 2               # 15 FPS is plenty for footfall, and halves the load
+
+detector:
+  backend: yolo
+  weights: yolov8n.pt
+  image_size: 640
+  confidence: 0.4
+  classes: [person]
+
+tracker:
+  track_activation_threshold: 0.35
+  lost_track_buffer: 60   # shoppers disappear behind shelving for seconds
+  minimum_consecutive_frames: 4
+
+analytics:
+  lines:
+    - name: front door
+      start: [420, 130]
+      end: [900, 130]
+
+  zones:
+    - name: checkout queue
+      polygon: [[120, 480], [640, 480], [640, 900], [120, 900]]
+      anchor: bottom_center
+      max_occupancy: 6           # alert when the queue outgrows the tills
+      dwell_alert_seconds: 300   # someone waiting 5 minutes needs help
+
+    - name: promo display
+      polygon: [[980, 320], [1500, 320], [1500, 700], [980, 700]]
+      anchor: bottom_center
+      dwell_alert_seconds: 20    # engaged browsing, worth logging
+
+  heatmap:
+    enabled: true
+    radius: 36
+    decay: 1.0            # a whole-session total, for the store layout report
+
+output:
+  video: outputs/retail.mp4
+  csv: outputs/footfall.csv
+  display: true
+
+visualization:
+  show_confidence: false   # the operator does not care about model scores
+  color_by: track
+  trace_length: 30
